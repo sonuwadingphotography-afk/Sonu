@@ -101,6 +101,7 @@ fun attemptAutoSignIn(
 
 /**
  * Interactive Google Sign-In using GetSignInWithGoogleOption (one credential option per request).
+ * When requireAuthorizedAdmin is true, non-admin Google accounts are signed out immediately.
  */
 fun onGoogleSignInClicked(
     context: Context,
@@ -109,6 +110,8 @@ fun onGoogleSignInClicked(
     onAuthError: (String) -> Unit,
     scope: CoroutineScope,
     onAuthCancelled: () -> Unit = {},
+    requireAuthorizedAdmin: Boolean = false,
+    unauthorizedAdminMessage: String = "This Google account is not an authorized studio admin.",
 ) {
     val activity = context.findActivity() ?: run {
         onAuthError("Unable to start sign-in from current context.")
@@ -131,10 +134,22 @@ fun onGoogleSignInClicked(
             val cred = result.credential
             if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
-                Firebase.auth.signInWithCredential(
+                val authResult = Firebase.auth.signInWithCredential(
                     GoogleAuthProvider.getCredential(token, null)
                 ).await()
-                onAuthSuccess()
+                if (requireAuthorizedAdmin && !com.example.model.AdminConfig.isAuthorizedAdmin(authResult.user)) {
+                    withContext(NonCancellable) {
+                        try {
+                            credentialManager.clearCredentialState(ClearCredentialStateRequest())
+                        } catch (_: Exception) {
+                        } finally {
+                            Firebase.auth.signOut()
+                        }
+                    }
+                    onAuthError(unauthorizedAdminMessage)
+                } else {
+                    onAuthSuccess()
+                }
             } else {
                 onAuthError("Unexpected credential type received.")
             }

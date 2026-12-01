@@ -2,6 +2,8 @@ package com.example.model
 
 import androidx.annotation.Keep
 import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.ServerTimestamp
@@ -9,8 +11,26 @@ import com.google.firebase.firestore.ServerTimestamp
 object AdminConfig {
     const val ADMIN_EMAIL = "sonuwadingphotography@gmail.com"
 
-    fun isAuthorizedAdmin(email: String?, isEmailVerified: Boolean): Boolean {
-        return isEmailVerified && email?.trim().equals(ADMIN_EMAIL, ignoreCase = true)
+    fun isAuthorizedAdmin(
+        email: String?,
+        isEmailVerified: Boolean,
+        isGoogleProvider: Boolean = true,
+    ): Boolean {
+        return isGoogleProvider &&
+            isEmailVerified &&
+            email?.trim().equals(ADMIN_EMAIL, ignoreCase = true)
+    }
+
+    fun isAuthorizedAdmin(user: FirebaseUser?): Boolean {
+        if (user == null) return false
+        val hasGoogleProvider = user.providerData.any {
+            it.providerId == GoogleAuthProvider.PROVIDER_ID
+        }
+        return isAuthorizedAdmin(
+            email = user.email,
+            isEmailVerified = user.isEmailVerified,
+            isGoogleProvider = hasGoogleProvider,
+        )
     }
 }
 
@@ -47,6 +67,7 @@ data class UserProfile(
     val displayName: String = "",
     val email: String = "",
     val phone: String = "",
+    val authProvider: String = "",
     val photoUrl: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null,

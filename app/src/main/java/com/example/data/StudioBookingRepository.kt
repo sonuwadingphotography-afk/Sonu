@@ -39,14 +39,14 @@ class StudioBookingRepository(
     private fun requireUserId(): String {
         val uid = auth.currentUser?.uid
         check(!uid.isNullOrBlank()) {
-            "User must be signed in with Google before accessing Firestore."
+            "User must be signed in before accessing Firestore."
         }
         return uid
     }
 
     private fun requireAdmin(): String {
         val user = auth.currentUser
-        check(user != null && AdminConfig.isAuthorizedAdmin(user.email, user.isEmailVerified)) {
+        check(user != null && AdminConfig.isAuthorizedAdmin(user)) {
             "Only the authorized studio admin can perform this action."
         }
         return user.uid
@@ -87,6 +87,8 @@ class StudioBookingRepository(
         userId: String,
         displayName: String,
         email: String?,
+        phone: String?,
+        authProvider: String,
         photoUrl: String?,
     ): Result<Unit> {
         val path = "users/$userId"
@@ -94,29 +96,44 @@ class StudioBookingRepository(
             val uid = requireUserId()
             check(uid == userId) { "Signed-in user mismatch for profile sync." }
 
-            val safeName = displayName.trim().take(100).ifBlank { "Sonu Studio Client" }
+            val trimmedName = displayName.trim().take(100)
+            val safeCreateName = trimmedName.ifBlank { "Sonu Studio Client" }
             val safeEmail = email?.trim()?.take(254)?.takeIf { it.isNotEmpty() }
+            val safePhone = phone?.trim()?.take(30)?.takeIf { it.isNotEmpty() }
             val safePhoto = photoUrl?.trim()?.take(500)?.takeIf { it.isNotEmpty() }
+            val safeProvider = if (authProvider == "google") "google" else "phone"
 
             val docRef = db.collection("users").document(uid)
             val existing = docRef.get().await()
             if (!existing.exists()) {
                 val createPayload = mutableMapOf<String, Any>(
                     "userId" to uid,
-                    "displayName" to safeName,
+                    "displayName" to safeCreateName,
+                    "authProvider" to safeProvider,
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp(),
                 ).apply {
                     safeEmail?.let { put("email", it) }
+                    safePhone?.let { put("phone", it) }
                     safePhoto?.let { put("photoUrl", it) }
                 }
                 docRef.set(createPayload).await()
             } else {
+                val existingName = existing.getString("displayName").orEmpty().trim()
+                val existingPhone = existing.getString("phone").orEmpty().trim()
                 val updatePayload = mutableMapOf<String, Any>(
-                    "displayName" to safeName,
+                    "authProvider" to safeProvider,
                     "updatedAt" to FieldValue.serverTimestamp(),
                 ).apply {
+                    if (trimmedName.isNotEmpty()) {
+                        put("displayName", trimmedName)
+                    } else if (existingName.isEmpty()) {
+                        put("displayName", safeCreateName)
+                    }
                     safeEmail?.let { put("email", it) }
+                    if (safePhone != null && (safeProvider == "phone" || existingPhone.isEmpty())) {
+                        put("phone", safePhone)
+                    }
                     safePhoto?.let { put("photoUrl", it) }
                 }
                 docRef.update(updatePayload).await()
@@ -143,6 +160,35 @@ class StudioBookingRepository(
                         "updatedAt" to FieldValue.serverTimestamp(),
                     )
                 )
+                .await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateUserProfileDetails(
+        userId: String,
+        displayName: String,
+        phone: String,
+    ): Result<Unit> {
+        val path = "users/$userId"
+        return try {
+            val uid = requireUserId()
+            check(uid == userId) { "Signed-in user mismatch for profile update." }
+            val safeName = displayName.trim().take(100)
+            val safePhone = phone.trim().take(30)
+            val updates = mutableMapOf<String, Any>(
+                "updatedAt" to FieldValue.serverTimestamp(),
+            ).apply {
+                if (safeName.isNotEmpty()) put("displayName", safeName)
+                if (safePhone.isNotEmpty()) put("phone", safePhone)
+            }
+            db.collection("users").document(uid)
+                .update(updates)
                 .await()
             Result.success(Unit)
         } catch (e: CancellationException) {

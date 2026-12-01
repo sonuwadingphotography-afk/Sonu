@@ -20,7 +20,15 @@
         },
         "phone": {
           "type": "string",
-          "description": "Optional saved client mobile number for quick booking prefill (up to 30 characters)"
+          "description": "Verified or saved client mobile number in +91 India format (up to 30 characters)"
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": [
+            "phone",
+            "google"
+          ],
+          "description": "Authentication provider used by the account (phone for customers, google for studio admin)"
         },
         "photoUrl": {
           "type": "string",

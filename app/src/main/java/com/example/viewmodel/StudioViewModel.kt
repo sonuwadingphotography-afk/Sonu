@@ -65,6 +65,8 @@ class StudioViewModel(
     val isAdmin: Boolean,
     initialDisplayName: String,
     initialEmail: String?,
+    initialPhone: String?,
+    authProvider: String,
     initialPhotoUrl: String?,
 ) : ViewModel() {
 
@@ -72,6 +74,7 @@ class StudioViewModel(
         StudioUiState(
             bookingForm = BookingFormState(
                 customerName = initialDisplayName.trim(),
+                phoneNumber = initialPhone.orEmpty().trim(),
             )
         )
     )
@@ -86,11 +89,29 @@ class StudioViewModel(
     val userProfileState: StateFlow<UiState<UserProfile?>> = repository.observeUserProfile(currentUserId)
         .map<UserProfile?, UiState<UserProfile?>> { profile ->
             val savedPhone = profile?.phone.orEmpty()
-            if (savedPhone.isNotBlank() && _uiState.value.bookingForm.phoneNumber.isBlank()) {
-                _uiState.update { current ->
+            val savedName = profile?.displayName.orEmpty()
+                .takeUnless { it == "Sonu Studio Client" }
+                .orEmpty()
+            _uiState.update { current ->
+                val updatedPhone = if (savedPhone.isNotBlank() && current.bookingForm.phoneNumber.isBlank()) {
+                    savedPhone
+                } else {
+                    current.bookingForm.phoneNumber
+                }
+                val updatedName = if (savedName.isNotBlank() && current.bookingForm.customerName.isBlank()) {
+                    savedName
+                } else {
+                    current.bookingForm.customerName
+                }
+                if (updatedPhone != current.bookingForm.phoneNumber || updatedName != current.bookingForm.customerName) {
                     current.copy(
-                        bookingForm = current.bookingForm.copy(phoneNumber = savedPhone)
+                        bookingForm = current.bookingForm.copy(
+                            customerName = updatedName,
+                            phoneNumber = updatedPhone,
+                        )
                     )
+                } else {
+                    current
                 }
             }
             UiState.Success(profile)
@@ -169,6 +190,8 @@ class StudioViewModel(
                 userId = currentUserId,
                 displayName = initialDisplayName,
                 email = initialEmail,
+                phone = initialPhone,
+                authProvider = authProvider,
                 photoUrl = initialPhotoUrl,
             )
         }
@@ -411,16 +434,22 @@ class StudioViewModel(
         }
     }
 
-    fun updateProfilePhone(
+    fun updateProfileDetails(
+        displayName: String,
         phone: String,
         onResult: (Boolean) -> Unit,
     ) {
         viewModelScope.launch {
-            val result = repository.updateUserPhone(currentUserId, phone)
+            val result = repository.updateUserProfileDetails(currentUserId, displayName, phone)
             if (result.isSuccess) {
                 _uiState.update { current ->
                     current.copy(
-                        bookingForm = current.bookingForm.copy(phoneNumber = phone.trim().take(25))
+                        bookingForm = current.bookingForm.copy(
+                            customerName = displayName.trim().take(100)
+                                .ifBlank { current.bookingForm.customerName },
+                            phoneNumber = phone.trim().take(25)
+                                .ifBlank { current.bookingForm.phoneNumber },
+                        )
                     )
                 }
             }

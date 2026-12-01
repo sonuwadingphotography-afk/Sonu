@@ -31,7 +31,9 @@ import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EventNote
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -76,12 +78,13 @@ import com.example.util.formatInr
 fun AccountScreen(
     displayName: String,
     email: String?,
+    phoneNumber: String?,
     isAdmin: Boolean,
     profileState: UiState<UserProfile?>,
     bookingsState: UiState<List<BookingRecord>>,
     isGujarati: Boolean,
     onToggleLanguage: () -> Unit,
-    onSavePhone: (String) -> Unit,
+    onSaveProfile: (displayName: String, phone: String) -> Unit,
     onCreateBooking: () -> Unit,
     onOpenAdminDashboard: () -> Unit,
     onResendWhatsApp: (BookingRecord) -> Unit,
@@ -97,9 +100,20 @@ fun AccountScreen(
     val effectiveName = loadedProfile?.displayName?.takeIf { it.isNotBlank() }
         ?: displayName.ifBlank { "Sonu Studio Client" }
     val effectiveEmail = loadedProfile?.email?.takeIf { it.isNotBlank() } ?: email.orEmpty()
-    val savedPhone = loadedProfile?.phone.orEmpty()
+    val savedPhone = loadedProfile?.phone?.takeIf { it.isNotBlank() } ?: phoneNumber.orEmpty()
+    val isVerifiedMobileUser = !isAdmin && !phoneNumber.isNullOrBlank()
 
+    var nameInput by remember {
+        mutableStateOf(if (effectiveName == "Sonu Studio Client") "" else effectiveName)
+    }
     var phoneInput by remember { mutableStateOf(savedPhone) }
+
+    LaunchedEffect(loadedProfile?.displayName) {
+        val loadedName = loadedProfile?.displayName.orEmpty()
+        if (loadedName.isNotBlank() && loadedName != "Sonu Studio Client" && nameInput.isBlank()) {
+            nameInput = loadedName
+        }
+    }
     LaunchedEffect(savedPhone) {
         if (savedPhone.isNotBlank() && phoneInput.isBlank()) {
             phoneInput = savedPhone
@@ -210,7 +224,29 @@ fun AccountScreen(
                                     }
                                 }
                             }
-                            if (effectiveEmail.isNotBlank()) {
+                            if (isVerifiedMobileUser) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.VerifiedUser,
+                                        contentDescription = null,
+                                        tint = WhatsAppEmerald,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = "${phoneNumber.orEmpty()} · " + stringResource(
+                                            id = if (isGujarati) R.string.account_verified_mobile_gu
+                                            else R.string.account_verified_mobile_en
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = WhatsAppEmerald,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            } else if (effectiveEmail.isNotBlank()) {
                                 Text(
                                     text = effectiveEmail,
                                     style = MaterialTheme.typography.bodySmall,
@@ -257,6 +293,40 @@ fun AccountScreen(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                     )
 
+                    OutlinedTextField(
+                        value = nameInput,
+                        onValueChange = { nameInput = it.take(100) },
+                        placeholder = {
+                            Text(
+                                text = stringResource(
+                                    id = if (isGujarati) R.string.hint_name_gu else R.string.hint_name_en
+                                ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Person,
+                                contentDescription = null,
+                            )
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                            focusedContainerColor = EspressoBackground,
+                            unfocusedContainerColor = EspressoBackground,
+                            focusedTextColor = MaterialTheme.colorScheme.onBackground,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
+                            focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                            unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("account_name_input"),
+                    )
+
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -265,6 +335,7 @@ fun AccountScreen(
                         OutlinedTextField(
                             value = phoneInput,
                             onValueChange = { phoneInput = it.take(30) },
+                            readOnly = isVerifiedMobileUser,
                             placeholder = {
                                 Text(
                                     text = stringResource(
@@ -297,9 +368,12 @@ fun AccountScreen(
                                 .testTag("account_phone_input"),
                         )
 
+                        val hasChanges = (nameInput.trim().isNotBlank() && nameInput.trim() != effectiveName) ||
+                            (phoneInput.trim().isNotBlank() && phoneInput.trim() != savedPhone)
+
                         Button(
-                            onClick = { onSavePhone(phoneInput) },
-                            enabled = phoneInput.trim().isNotBlank() && phoneInput.trim() != savedPhone,
+                            onClick = { onSaveProfile(nameInput, phoneInput) },
+                            enabled = hasChanges,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -312,7 +386,8 @@ fun AccountScreen(
                         ) {
                             Text(
                                 text = stringResource(
-                                    id = if (isGujarati) R.string.account_phone_save_gu else R.string.account_phone_save_en
+                                    id = if (isGujarati) R.string.account_profile_save_gu
+                                    else R.string.account_profile_save_en
                                 ),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,

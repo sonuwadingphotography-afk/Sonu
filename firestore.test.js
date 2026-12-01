@@ -80,12 +80,12 @@ test("Unauthenticated users cannot read or write profiles or bookings", async ()
 
 // --- CUSTOMER BOOKING ISOLATION & PAYLOAD PARITY ---
 
-test("Customer can create, list own filtered bookings, and self-cancel PENDING booking; cannot see others or self-confirm", async () => {
+test("Phone OTP customer can create profile & booking, list own filtered bookings, self-cancel PENDING; cannot see others or admin dashboard", async () => {
   const past = new Date(Date.now() - 10000);
   const aliceDb = testEnv
     .authenticatedContext(ALICE_UID, {
-      email: "alice@example.com",
-      email_verified: true,
+      phone_number: "+919876543210",
+      firebase: { sign_in_provider: "phone" },
     })
     .firestore();
 
@@ -98,17 +98,29 @@ test("Customer can create, list own filtered bookings, and self-cancel PENDING b
       .set(
         createValidBookingPayload(BOB_UID, past, {
           customerName: "Bob Shah",
-          phoneNumber: "9999988888",
+          phoneNumber: "+919999988888",
         })
       );
   });
+
+  // Alice (Phone OTP customer) saves her customer profile in Firestore
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).set({
+      userId: ALICE_UID,
+      displayName: "Priya Patel",
+      phone: "+919876543210",
+      authProvider: "phone",
+      createdAt: past,
+      updatedAt: past,
+    })
+  );
 
   // Alice creates her own valid PENDING booking
   await assertSucceeds(
     aliceDb
       .collection("bookings")
       .doc("alice_booking")
-      .set(createValidBookingPayload(ALICE_UID, past))
+      .set(createValidBookingPayload(ALICE_UID, past, { phoneNumber: "+919876543210" }))
   );
 
   // Alice queries her own bookings with where("userId", "==", ALICE_UID)
@@ -116,8 +128,11 @@ test("Customer can create, list own filtered bookings, and self-cancel PENDING b
     aliceDb.collection("bookings").where("userId", "==", ALICE_UID).get()
   );
 
-  // Customer unfiltered list query MUST fail
+  // Customer unfiltered list query (Admin Dashboard query) MUST fail
   await assertFails(aliceDb.collection("bookings").get());
+  await assertFails(
+    aliceDb.collection("bookings").orderBy("createdAt", "desc").get()
+  );
 
   // Customer querying Bob's bookings MUST fail
   await assertFails(
@@ -171,9 +186,9 @@ test("Customer can create, list own filtered bookings, and self-cancel PENDING b
   );
 });
 
-// --- EMAIL SPOOFING PROTECTION (RED TEAM) ---
+// --- EMAIL & PROVIDER SPOOFING PROTECTION (RED TEAM) ---
 
-test("Unverified admin email spoof is strictly rejected from admin list and updates", async () => {
+test("Unverified admin email spoof and phone-provider spoof are strictly rejected from admin list and updates", async () => {
   const past = new Date(Date.now() - 10000);
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     await ctx
@@ -183,11 +198,12 @@ test("Unverified admin email spoof is strictly rejected from admin list and upda
       .set(createValidBookingPayload(ALICE_UID, past));
   });
 
-  // Spoofed token: matching email string, but email_verified is FALSE
+  // Spoofed token 1: matching email string, but email_verified is FALSE
   const spoofedAdminDb = testEnv
     .authenticatedContext("spoof_uid", {
       email: ADMIN_EMAIL,
       email_verified: false,
+      firebase: { sign_in_provider: "google.com" },
     })
     .firestore();
 
@@ -201,11 +217,29 @@ test("Unverified admin email spoof is strictly rejected from admin list and upda
       updatedAt: new Date(Date.now() - 1000),
     })
   );
+
+  // Spoofed token 2: phone sign_in_provider cannot access admin dashboard even if email claim existed
+  const phoneSpoofDb = testEnv
+    .authenticatedContext("phone_spoof_uid", {
+      email: ADMIN_EMAIL,
+      email_verified: true,
+      phone_number: "+919876543210",
+      firebase: { sign_in_provider: "phone" },
+    })
+    .firestore();
+
+  await assertFails(phoneSpoofDb.collection("bookings").get());
+  await assertFails(
+    phoneSpoofDb.collection("bookings").doc("alice_booking").update({
+      status: "CONFIRMED",
+      updatedAt: new Date(Date.now() - 1000),
+    })
+  );
 });
 
 // --- VERIFIED ADMIN DASHBOARD OPERATIONS ---
 
-test("Verified admin can list all bookings in real time, confirm/reject/cancel, and update payments with math integrity", async () => {
+test("Verified Google admin can list all bookings in real time, confirm/reject/cancel, and update payments with math integrity", async () => {
   const past = new Date(Date.now() - 10000);
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     await ctx
@@ -232,6 +266,7 @@ test("Verified admin can list all bookings in real time, confirm/reject/cancel, 
     .authenticatedContext(ADMIN_UID, {
       email: ADMIN_EMAIL,
       email_verified: true,
+      firebase: { sign_in_provider: "google.com" },
     })
     .firestore();
 
@@ -313,16 +348,38 @@ test("Verified admin can list all bookings in real time, confirm/reject/cancel, 
 
 // --- USER PROFILE ISOLATION ---
 
-test("User profile stays strictly isolated to owner", async () => {
+test("User profile stays strictly isolated to owner and validates authProvider", async () => {
   const past = new Date(Date.now() - 10000);
-  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
-  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const aliceDb = testEnv
+    .authenticatedContext(ALICE_UID, {
+      phone_number: "+919876543210",
+      firebase: { sign_in_provider: "phone" },
+    })
+    .firestore();
+  const bobDb = testEnv
+    .authenticatedContext(BOB_UID, {
+      phone_number: "+919999988888",
+      firebase: { sign_in_provider: "phone" },
+    })
+    .firestore();
 
   await assertSucceeds(
     aliceDb.collection("users").doc(ALICE_UID).set({
       userId: ALICE_UID,
       displayName: "Priya Patel",
-      email: "priya@example.com",
+      phone: "+919876543210",
+      authProvider: "phone",
+      createdAt: past,
+      updatedAt: past,
+    })
+  );
+
+  // Invalid authProvider rejected
+  await assertFails(
+    bobDb.collection("users").doc(BOB_UID).set({
+      userId: BOB_UID,
+      displayName: "Bob",
+      authProvider: "admin_fake",
       createdAt: past,
       updatedAt: past,
     })

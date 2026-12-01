@@ -84,27 +84,93 @@
     <string name="admin_notifications_enabled_en">New booking alerts enabled</string>
     <string name="cd_notifications">Manage booking notifications</string>
 
-    <!-- Login / Auth Screen -->
-    <string name="auth_welcome_gu">તમારા એકાઉન્ટમાં લૉગિન કરો</string>
-    <string name="auth_welcome_en">Sign in to Your Studio Account</string>
-    <string name="auth_subtitle_gu">તમારા ફોટોશૂટ બુકિંગ સેવ કરો, સ્ટેટસ જુઓ અને સીધો સ્ટુડિયો સંપર્ક કરો.</string>
-    <string name="auth_subtitle_en">Save photoshoot inquiries, track your bookings, and connect with Sonu Photography seamlessly.</string>
-    <string name="btn_sign_in_google_gu">Google થી લૉગિન કરો</string>
-    <string name="btn_sign_in_google_en">Sign in with Google</string>
+    <!-- Login / Auth Screen (Customer Mobile OTP + Separate Admin Login) -->
+    <string name="auth_welcome_gu">મોબાઇલ OTP થી લૉગિન કરો</string>
+    <string name="auth_welcome_en">Customer Mobile Login</string>
+    <string name="auth_subtitle_gu">તમારો 10 અંકનો મોબાઇલ નંબર દાખલ કરો. અમે તમને સુરક્ષિત SMS OTP મોકલીશું.</string>
+    <string name="auth_subtitle_en">Enter your 10-digit Indian mobile number to receive a secure Firebase SMS OTP.</string>
+    <string name="auth_customer_badge_gu">ગ્રાહક લૉગિન · INDIA (+91)</string>
+    <string name="auth_customer_badge_en">CUSTOMER LOGIN · INDIA (+91)</string>
+    <string name="auth_name_optional_label_gu">તમારું નામ (વૈકલ્પિક)</string>
+    <string name="auth_name_optional_label_en">Your Name (Optional)</string>
+    <string name="auth_name_optional_hint_gu">દા.ત. પ્રિયા પટેલ</string>
+    <string name="auth_name_optional_hint_en">e.g. Priya Patel</string>
+    <string name="auth_mobile_label_gu">મોબાઇલ નંબર (10 અંક)</string>
+    <string name="auth_mobile_label_en">Mobile Number (10 digits)</string>
+    <string name="auth_mobile_hint_gu">10 અંકનો નંબર લખો</string>
+    <string name="auth_mobile_hint_en">Enter 10-digit mobile number</string>
+    <string name="auth_country_code_india">+91</string>
+    <string name="auth_country_name_india">IN</string>
+    <string name="btn_send_otp_gu">OTP મોકલો</string>
+    <string name="btn_send_otp_en">Send OTP</string>
+    <string name="auth_sending_otp_gu">OTP મોકલી રહ્યા છીએ…</string>
+    <string name="auth_sending_otp_en">Sending OTP…</string>
+    <string name="auth_otp_title_gu">OTP ચકાસણી</string>
+    <string name="auth_otp_title_en">Verify Mobile OTP</string>
+    <string name="auth_otp_subtitle_gu">તમારા મોબાઇલ નંબર પર મોકલેલ 6 અંકનો SMS OTP નીચે દાખલ કરો</string>
+    <string name="auth_otp_subtitle_en">Enter the 6-digit SMS verification code sent to your mobile</string>
+    <string name="btn_verify_otp_gu">OTP ચકાસો અને લૉગિન કરો</string>
+    <string name="btn_verify_otp_en">Verify OTP &amp; Login</string>
+    <string name="auth_verifying_otp_gu">OTP ચકાસી રહ્યા છીએ…</string>
+    <string name="auth_verifying_otp_en">Verifying OTP…</string>
+    <string name="btn_resend_otp_gu">ફરી OTP મોકલો</string>
+    <string name="btn_resend_otp_en">Resend OTP</string>
+    <string name="auth_resend_timer_gu">%1$02d સેકન્ડમાં ફરી OTP મોકલો</string>
+    <string name="auth_resend_timer_en">Resend OTP in 00:%1$02d</string>
+    <string name="btn_change_number_gu">નંબર બદલો</string>
+    <string name="btn_change_number_en">Change Number</string>
+    <string name="auth_otp_sent_info_gu">SMS OTP સફળતાપૂર્વક મોકલવામાં આવ્યો છે</string>
+    <string name="auth_otp_sent_info_en">SMS OTP sent successfully</string>
+
+    <!-- Separate Secure Admin Login -->
+    <string name="auth_admin_portal_link_gu">સ્ટુડિયો એડમિન લૉગિન</string>
+    <string name="auth_admin_portal_link_en">Studio Admin Login</string>
+    <string name="auth_admin_title_gu">સુરક્ષિત એડમિન લૉગિન</string>
+    <string name="auth_admin_title_en">Secure Admin Login</string>
+    <string name="auth_admin_subtitle_gu">ફક્ત અધિકૃત SONU PHOTOGRAPHY એડમિન એકાઉન્ટ માટે. ગ્રાહકોએ મોબાઇલ OTP નો ઉપયોગ કરવો.</string>
+    <string name="auth_admin_subtitle_en">Restricted strictly to the authorized SONU PHOTOGRAPHY admin Google account.</string>
+    <string name="auth_back_customer_gu">← ગ્રાહક મોબાઇલ OTP લૉગિન પર પાછા જાઓ</string>
+    <string name="auth_back_customer_en">← Back to Customer Mobile OTP Login</string>
+    <string name="auth_admin_denied_gu">પ્રવેશ નકાર્યો: આ Google એકાઉન્ટ અધિકૃત એડમિન નથી. કૃપા કરીને ગ્રાહક મોબાઇલ OTP થી લૉગિન કરો.</string>
+    <string name="auth_admin_denied_en">Access denied: This Google account is not an authorized studio admin. Please use Customer Mobile OTP login.</string>
+    <string name="btn_sign_in_google_gu">Google થી એડમિન લૉગિન</string>
+    <string name="btn_sign_in_google_en">Admin Sign in with Google</string>
     <string name="auth_checking_gu">એકાઉન્ટ તપાસી રહ્યા છીએ…</string>
-    <string name="auth_checking_en">Checking your account…</string>
+    <string name="auth_checking_en">Signing in…</string>
     <string name="auth_benefit_1_gu">બુકિંગ ઇતિહાસ સુરક્ષિત રીતે સેવ થાય છે</string>
     <string name="auth_benefit_1_en">Cloud-saved photoshoot booking history</string>
     <string name="auth_benefit_2_gu">ઝડપી WhatsApp બુકિંગ અને કોલ સપોર્ટ</string>
     <string name="auth_benefit_2_en">Instant WhatsApp booking &amp; studio care</string>
 
+    <!-- Phone Auth Error Messages -->
+    <string name="err_phone_invalid_gu">કૃપા કરીને 6, 7, 8 અથવા 9 થી શરૂ થતો માન્ય 10 અંકનો ભારતીય મોબાઇલ નંબર દાખલ કરો.</string>
+    <string name="err_phone_invalid_en">Please enter a valid 10-digit Indian mobile number starting with 6–9.</string>
+    <string name="err_otp_invalid_gu">ખોટો OTP. કૃપા કરીને SMS માં મળેલ સાચો 6 અંકનો કોડ દાખલ કરો.</string>
+    <string name="err_otp_invalid_en">Invalid OTP code. Please check the 6-digit SMS code and try again.</string>
+    <string name="err_otp_expired_gu">OTP ની સમયમર્યાદા પૂરી થઈ ગઈ છે. કૃપા કરીને ફરી OTP મોકલો.</string>
+    <string name="err_otp_expired_en">This OTP has expired. Please tap Resend OTP to request a new code.</string>
+    <string name="err_too_many_requests_gu">ખૂબ વધુ પ્રયાસો થયા છે. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.</string>
+    <string name="err_too_many_requests_en">Too many OTP attempts from this device. Please wait a few minutes and try again.</string>
+    <string name="err_network_gu">ઇન્ટરનેટ કનેક્શન નથી. કૃપા કરીને નેટવર્ક તપાસો અને ફરી પ્રયાસ કરો.</string>
+    <string name="err_network_en">Network unavailable. Please check your internet connection and retry.</string>
+    <string name="err_provider_disabled_gu">Firebase Console માં Phone Authentication ચાલુ નથી. કૃપા કરીને એડમિનને સંપર્ક કરો.</string>
+    <string name="err_provider_disabled_en">Phone Authentication is not enabled in Firebase Console yet. Enable Phone sign-in in Firebase Console.</string>
+    <string name="err_app_verification_gu">Firebase App Verification (Play Integrity / reCAPTCHA) નિષ્ફળ થયું. કૃપા કરીને ફરી પ્રયાસ કરો.</string>
+    <string name="err_app_verification_en">Firebase app verification (Play Integrity / reCAPTCHA) failed. Please retry on a Google Play device.</string>
+    <string name="err_otp_generic_gu">OTP લૉગિન નિષ્ફળ થયું. કૃપા કરીને ફરી પ્રયાસ કરો.</string>
+    <string name="err_otp_generic_en">OTP login failed. Please try again.</string>
+
     <!-- Account & My Bookings -->
     <string name="account_title_gu">મારું એકાઉન્ટ</string>
     <string name="account_title_en">My Account</string>
+    <string name="account_verified_mobile_gu">વેરિફાઇડ મોબાઇલ</string>
+    <string name="account_verified_mobile_en">Verified Mobile</string>
+    <string name="account_profile_save_gu">પ્રોફાઇલ સેવ કરો</string>
+    <string name="account_profile_save_en">Save Profile</string>
     <string name="account_phone_save_gu">નંબર સેવ કરો</string>
     <string name="account_phone_save_en">Save Phone</string>
-    <string name="account_phone_saved_gu">ફોન નંબર અપડેટ થઈ ગયો</string>
-    <string name="account_phone_saved_en">Phone number updated</string>
+    <string name="account_phone_saved_gu">પ્રોફાઇલ વિગતો અપડેટ થઈ ગઈ</string>
+    <string name="account_phone_saved_en">Profile details updated</string>
     <string name="section_my_bookings_gu">મારા બુકિંગ</string>
     <string name="section_my_bookings_en">My Bookings</string>
     <string name="empty_bookings_title_gu">હજી કોઈ બુકિંગ નથી</string>
@@ -122,7 +188,7 @@
     <string name="action_resend_whatsapp_gu">WhatsApp</string>
     <string name="action_resend_whatsapp_en">WhatsApp</string>
     <string name="btn_sign_out_gu">લૉગઆઉટ કરો</string>
-    <string name="btn_sign_out_en">Sign Out</string>
+    <string name="btn_sign_out_en">Logout</string>
     <string name="msg_booking_saved_gu">બુકિંગ સેવ થયું અને WhatsApp ખુલી રહ્યું છે</string>
     <string name="msg_booking_saved_en">Booking saved and opening WhatsApp</string>
     <string name="msg_booking_cancelled_gu">બુકિંગ રદ કરવામાં આવ્યું</string>

@@ -88,6 +88,7 @@ import com.example.util.StudioIntents
 import com.example.viewmodel.StudioViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.PhoneAuthProvider
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
@@ -165,8 +166,13 @@ private val adminDestination = NavDestination(
 fun SonuPhotographyRoot() {
     val auth = remember { Firebase.auth }
     val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
+    val context = LocalContext.current
+    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val scope = rememberCoroutineScope()
+
     var language by rememberSaveable { mutableStateOf(AppLanguage.GUJARATI) }
     val isGujarati = language == AppLanguage.GUJARATI
+    var externalAuthError by remember { mutableStateOf<String?>(null) }
 
     val toggleLanguage = {
         language = if (language == AppLanguage.GUJARATI) {
@@ -176,19 +182,44 @@ fun SonuPhotographyRoot() {
         }
     }
 
+    val adminDeniedMsg = stringResource(
+        id = if (isGujarati) R.string.auth_admin_denied_gu else R.string.auth_admin_denied_en
+    )
+
     val user = currentUser
-    if (user == null) {
-        // Unauthenticated gate: render Google Sign-In screen only; no Firestore ViewModels composed.
+    val isAuthorizedAdmin = remember(user) { AdminConfig.isAuthorizedAdmin(user) }
+    val isPhoneCustomer = remember(user) {
+        user != null && user.providerData.any { it.providerId == PhoneAuthProvider.PROVIDER_ID }
+    }
+    val isValidSession = user != null && (isAuthorizedAdmin || isPhoneCustomer)
+
+    // Defense-in-depth: if a non-admin Google account ever lands here, sign out immediately
+    LaunchedEffect(user?.uid, isValidSession) {
+        if (user != null && !isValidSession) {
+            externalAuthError = adminDeniedMsg
+            signOutUser(
+                credentialManager = credentialManager,
+                scope = scope,
+            )
+        }
+    }
+
+    if (!isValidSession) {
+        // Unauthenticated gate: Customer Mobile OTP Login + Separate Secure Admin Login
         AuthScreen(
             isGujarati = isGujarati,
             onToggleLanguage = toggleLanguage,
-            onAuthSuccess = { /* authStateFlow updates automatically */ },
+            onAuthSuccess = { externalAuthError = null },
+            externalErrorMessage = externalAuthError,
+            onClearExternalError = { externalAuthError = null },
         )
     } else {
+        val validUser = checkNotNull(user)
         // Key composition & ViewModel strictly by uid so sign-out / account switches tear down cleanly.
-        key(user.uid) {
+        key(validUser.uid) {
             AuthenticatedStudioApp(
-                firebaseUser = user,
+                firebaseUser = validUser,
+                isAdmin = isAuthorizedAdmin,
                 isGujarati = isGujarati,
                 onToggleLanguage = toggleLanguage,
             )
@@ -199,16 +230,16 @@ fun SonuPhotographyRoot() {
 @Composable
 private fun AuthenticatedStudioApp(
     firebaseUser: FirebaseUser,
+    isAdmin: Boolean,
     isGujarati: Boolean,
     onToggleLanguage: () -> Unit,
 ) {
     val currentUserId = firebaseUser.uid
     val displayName = firebaseUser.displayName.orEmpty()
     val email = firebaseUser.email
+    val phoneNumber = firebaseUser.phoneNumber
     val photoUrl = firebaseUser.photoUrl?.toString()
-    val isAdmin = remember(email, firebaseUser.isEmailVerified) {
-        AdminConfig.isAuthorizedAdmin(email, firebaseUser.isEmailVerified)
-    }
+    val authProvider = if (isAdmin) "google" else "phone"
 
     // Resolve R.string.firestore_database_id at the DI factory boundary
     val viewModel: StudioViewModel = viewModel(
@@ -226,6 +257,8 @@ private fun AuthenticatedStudioApp(
                     isAdmin = isAdmin,
                     initialDisplayName = displayName,
                     initialEmail = email,
+                    initialPhone = phoneNumber,
+                    authProvider = authProvider,
                     initialPhotoUrl = photoUrl,
                 )
             }
@@ -513,13 +546,14 @@ private fun AuthenticatedStudioApp(
                             StudioTab.ACCOUNT -> AccountScreen(
                                 displayName = displayName,
                                 email = email,
+                                phoneNumber = phoneNumber,
                                 isAdmin = isAdmin,
                                 profileState = userProfileState,
                                 bookingsState = userBookingsState,
                                 isGujarati = isGujarati,
                                 onToggleLanguage = onToggleLanguage,
-                                onSavePhone = { phone ->
-                                    viewModel.updateProfilePhone(phone) { ok ->
+                                onSaveProfile = { updatedName, updatedPhone ->
+                                    viewModel.updateProfileDetails(updatedName, updatedPhone) { ok ->
                                         if (ok) showFeedback(if (isGujarati) phoneSavedGu else phoneSavedEn)
                                     }
                                 },
