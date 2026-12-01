@@ -1,0 +1,162 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global deny-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Verified admin check using verified Google email token (zero DB reads, email spoofing safe)
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email == 'sonuwadingphotography@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 254)) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidEventType(eventType) {
+      return eventType in ['Wedding', 'Pre-Wedding', 'Portrait', 'Cinematic Video', 'Other'];
+    }
+
+    function isValidBookingStatus(status) {
+      return status in ['PENDING', 'CONFIRMED', 'REJECTED', 'CANCELLED'];
+    }
+
+    function isValidAmount(amount) {
+      return amount is int && amount >= 0 && amount <= 100000000;
+    }
+
+    function isValidBooking(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+             data.phoneNumber is string && data.phoneNumber.size() >= 7 && data.phoneNumber.size() <= 25 &&
+             data.eventType is string && data.eventType.size() >= 1 && data.eventType.size() <= 40 &&
+             isValidEventType(data.eventType) &&
+             data.packageName is string && data.packageName.size() >= 1 && data.packageName.size() <= 80 &&
+             (!('eventDate' in data) || (data.eventDate is string && data.eventDate.size() <= 40)) &&
+             (!('eventDateMillis' in data) || (data.eventDateMillis is int && data.eventDateMillis >= 0)) &&
+             (!('details' in data) || (data.details is string && data.details.size() <= 500)) &&
+             isValidAmount(data.totalAmount) &&
+             isValidAmount(data.advancePayment) &&
+             isValidAmount(data.remainingBalance) &&
+             data.advancePayment <= data.totalAmount &&
+             data.remainingBalance == data.totalAmount - data.advancePayment &&
+             data.status is string && data.status.size() >= 1 && data.status.size() <= 20 &&
+             isValidBookingStatus(data.status) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Private per-user client profiles (strict PII isolation)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'phone', 'photoUrl', 'createdAt', 'updatedAt']);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'phone', 'photoUrl', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Bookings collection: strict customer isolation + verified admin dashboard management
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() &&
+                    isValidId(bookingId) &&
+                    (isAdmin() || existing().userId == request.auth.uid);
+
+      // Customers MUST query with whereEqualTo("userId", uid); verified admin may list all bookings
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+
+      // Customers create their own PENDING booking with zero advance payment
+      allow create: if isSignedIn() &&
+                       isValidId(bookingId) &&
+                       isValidBooking(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       incoming().advancePayment == 0 &&
+                       incoming().remainingBalance == incoming().totalAmount &&
+                       incoming().keys().hasAll([
+                         'userId', 'customerName', 'phoneNumber', 'eventType',
+                         'packageName', 'totalAmount', 'advancePayment', 'remainingBalance',
+                         'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'customerName', 'phoneNumber', 'eventType',
+                         'packageName', 'eventDate', 'eventDateMillis', 'details',
+                         'totalAmount', 'advancePayment', 'remainingBalance',
+                         'status', 'createdAt', 'updatedAt'
+                       ]);
+
+      // Action-based update pattern wrapped in isValidBooking(incoming())
+      allow update: if isSignedIn() &&
+                       isValidId(bookingId) &&
+                       isValidBooking(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Admin Action 1: Confirm, Reject, or Cancel booking
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                         // Admin Action 2: Update advance payment, total amount, and remaining balance
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['totalAmount', 'advancePayment', 'remainingBalance', 'updatedAt'])) ||
+                         // Customer Action: Cancel own PENDING booking only (terminal transition for customer)
+                         (existing().userId == request.auth.uid &&
+                          existing().status == 'PENDING' &&
+                          incoming().status == 'CANCELLED' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(bookingId) &&
+                       (isAdmin() || existing().userId == request.auth.uid);
+    }
+  }
+}

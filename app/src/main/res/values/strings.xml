@@ -1,0 +1,237 @@
+<resources>
+    <string name="app_name">Sonu Photography</string>
+    <string name="brand_title">SONU PHOTOGRAPHY</string>
+    <string name="brand_tagline_gu">તમારી યાદો, અમારી તસવીરો</string>
+    <string name="brand_tagline_en">Your Memories, Our Photographs</string>
+    <string name="footer_copyright">© SONU PHOTOGRAPHY · Memories made beautiful</string>
+    <string name="studio_phone_display">7874685075</string>
+    <string name="studio_phone_formatted">+91 78746 85075</string>
+    <string name="studio_whatsapp_number">917874685075</string>
+
+    <!-- Tabs -->
+    <string name="tab_studio_gu">સ્ટુડિયો</string>
+    <string name="tab_studio_en">Studio</string>
+    <string name="tab_gallery_gu">ગેલેરી</string>
+    <string name="tab_gallery_en">Gallery</string>
+    <string name="tab_booking_gu">બુકિંગ</string>
+    <string name="tab_booking_en">Book</string>
+    <string name="tab_account_gu">એકાઉન્ટ</string>
+    <string name="tab_account_en">Account</string>
+    <string name="tab_admin_gu">એડમિન</string>
+    <string name="tab_admin_en">Admin</string>
+
+    <!-- Packages & Statuses -->
+    <string name="label_package_gu">પેકેજ પસંદ કરો</string>
+    <string name="label_package_en">Select Package</string>
+    <string name="status_pending_gu">પેન્ડિંગ</string>
+    <string name="status_pending_en">Pending</string>
+    <string name="status_confirmed_gu">કન્ફર્મ</string>
+    <string name="status_confirmed_en">Confirmed</string>
+    <string name="status_rejected_gu">રિજેક્ટ</string>
+    <string name="status_rejected_en">Rejected</string>
+
+    <!-- Admin Dashboard -->
+    <string name="admin_dashboard_title_gu">એડમિન બુકિંગ ડેશબોર્ડ</string>
+    <string name="admin_dashboard_title_en">Admin Booking Dashboard</string>
+    <string name="admin_badge">ADMIN</string>
+    <string name="admin_search_hint_gu">નામ, ફોન, ઇવેન્ટ અથવા પેકેજ શોધો…</string>
+    <string name="admin_search_hint_en">Search name, phone, event, or package…</string>
+    <string name="admin_kpi_total_gu">કુલ બુકિંગ</string>
+    <string name="admin_kpi_total_en">Total</string>
+    <string name="admin_kpi_pending_gu">પેન્ડિંગ</string>
+    <string name="admin_kpi_pending_en">Pending</string>
+    <string name="admin_kpi_confirmed_gu">કન્ફર્મ</string>
+    <string name="admin_kpi_confirmed_en">Confirmed</string>
+    <string name="admin_kpi_advance_gu">કુલ એડવાન્સ</string>
+    <string name="admin_kpi_advance_en">Advance Paid</string>
+    <string name="admin_kpi_remaining_gu">બાકી રકમ</string>
+    <string name="admin_kpi_remaining_en">Remaining</string>
+    <string name="admin_label_total_gu">કુલ રકમ</string>
+    <string name="admin_label_total_en">Total</string>
+    <string name="admin_label_advance_gu">એડવાન્સ</string>
+    <string name="admin_label_advance_en">Advance</string>
+    <string name="admin_label_balance_gu">બાકી</string>
+    <string name="admin_label_balance_en">Balance</string>
+    <string name="admin_action_confirm_gu">કન્ફર્મ</string>
+    <string name="admin_action_confirm_en">Confirm</string>
+    <string name="admin_action_reject_gu">રિજેક્ટ</string>
+    <string name="admin_action_reject_en">Reject</string>
+    <string name="admin_action_cancel_gu">રદ કરો</string>
+    <string name="admin_action_cancel_en">Cancel</string>
+    <string name="admin_action_payment_gu">પેમેન્ટ અપડેટ</string>
+    <string name="admin_action_payment_en">Update Payment</string>
+    <string name="admin_date_all_gu">બધી તારીખ</string>
+    <string name="admin_date_all_en">All Dates</string>
+    <string name="admin_date_today_gu">આજે</string>
+    <string name="admin_date_today_en">Today</string>
+    <string name="admin_date_upcoming_gu">આવનારા</string>
+    <string name="admin_date_upcoming_en">Upcoming</string>
+    <string name="admin_date_month_gu">આ મહિનો</string>
+    <string name="admin_date_month_en">This Month</string>
+    <string name="admin_date_pick_gu">તારીખ પસંદ</string>
+    <string name="admin_date_pick_en">Pick Date</string>
+    <string name="admin_empty_gu">કોઈ બુકિંગ મળ્યું નથી</string>
+    <string name="admin_empty_en">No bookings match your filters</string>
+    <string name="admin_payment_dialog_title_gu">પેમેન્ટ વિગતો અપડેટ કરો</string>
+    <string name="admin_payment_dialog_title_en">Update Payment Details</string>
+    <string name="admin_msg_status_updated_gu">બુકિંગ સ્ટેટસ અપડેટ થયું</string>
+    <string name="admin_msg_status_updated_en">Booking status updated</string>
+    <string name="admin_msg_payment_updated_gu">પેમેન્ટ વિગતો અપડેટ થઈ</string>
+    <string name="admin_msg_payment_updated_en">Payment details updated</string>
+    <string name="admin_msg_new_booking_gu">નવું બુકિંગ આવ્યું છે</string>
+    <string name="admin_msg_new_booking_en">New booking received</string>
+    <string name="admin_notifications_enabled_gu">નવા બુકિંગ નોટિફિકેશન ચાલુ છે</string>
+    <string name="admin_notifications_enabled_en">New booking alerts enabled</string>
+    <string name="cd_notifications">Manage booking notifications</string>
+
+    <!-- Login / Auth Screen -->
+    <string name="auth_welcome_gu">તમારા એકાઉન્ટમાં લૉગિન કરો</string>
+    <string name="auth_welcome_en">Sign in to Your Studio Account</string>
+    <string name="auth_subtitle_gu">તમારા ફોટોશૂટ બુકિંગ સેવ કરો, સ્ટેટસ જુઓ અને સીધો સ્ટુડિયો સંપર્ક કરો.</string>
+    <string name="auth_subtitle_en">Save photoshoot inquiries, track your bookings, and connect with Sonu Photography seamlessly.</string>
+    <string name="btn_sign_in_google_gu">Google થી લૉગિન કરો</string>
+    <string name="btn_sign_in_google_en">Sign in with Google</string>
+    <string name="auth_checking_gu">એકાઉન્ટ તપાસી રહ્યા છીએ…</string>
+    <string name="auth_checking_en">Checking your account…</string>
+    <string name="auth_benefit_1_gu">બુકિંગ ઇતિહાસ સુરક્ષિત રીતે સેવ થાય છે</string>
+    <string name="auth_benefit_1_en">Cloud-saved photoshoot booking history</string>
+    <string name="auth_benefit_2_gu">ઝડપી WhatsApp બુકિંગ અને કોલ સપોર્ટ</string>
+    <string name="auth_benefit_2_en">Instant WhatsApp booking &amp; studio care</string>
+
+    <!-- Account & My Bookings -->
+    <string name="account_title_gu">મારું એકાઉન્ટ</string>
+    <string name="account_title_en">My Account</string>
+    <string name="account_phone_save_gu">નંબર સેવ કરો</string>
+    <string name="account_phone_save_en">Save Phone</string>
+    <string name="account_phone_saved_gu">ફોન નંબર અપડેટ થઈ ગયો</string>
+    <string name="account_phone_saved_en">Phone number updated</string>
+    <string name="section_my_bookings_gu">મારા બુકિંગ</string>
+    <string name="section_my_bookings_en">My Bookings</string>
+    <string name="empty_bookings_title_gu">હજી કોઈ બુકિંગ નથી</string>
+    <string name="empty_bookings_title_en">No bookings saved yet</string>
+    <string name="empty_bookings_subtitle_gu">તમારો પહેલો ફોટોશૂટ બુક કરો, તે અહીં સુરક્ષિત દેખાશે.</string>
+    <string name="empty_bookings_subtitle_en">Submit your first photoshoot inquiry and track it here anytime.</string>
+    <string name="status_submitted_gu">મોકલેલ</string>
+    <string name="status_submitted_en">Submitted</string>
+    <string name="status_cancelled_gu">રદ કરેલ</string>
+    <string name="status_cancelled_en">Cancelled</string>
+    <string name="action_cancel_booking_gu">રદ કરો</string>
+    <string name="action_cancel_booking_en">Cancel</string>
+    <string name="action_delete_booking_gu">કાઢી નાખો</string>
+    <string name="action_delete_booking_en">Delete</string>
+    <string name="action_resend_whatsapp_gu">WhatsApp</string>
+    <string name="action_resend_whatsapp_en">WhatsApp</string>
+    <string name="btn_sign_out_gu">લૉગઆઉટ કરો</string>
+    <string name="btn_sign_out_en">Sign Out</string>
+    <string name="msg_booking_saved_gu">બુકિંગ સેવ થયું અને WhatsApp ખુલી રહ્યું છે</string>
+    <string name="msg_booking_saved_en">Booking saved and opening WhatsApp</string>
+    <string name="msg_booking_cancelled_gu">બુકિંગ રદ કરવામાં આવ્યું</string>
+    <string name="msg_booking_cancelled_en">Booking cancelled</string>
+    <string name="msg_booking_deleted_gu">બુકિંગ કાઢી નાખવામાં આવ્યું</string>
+    <string name="msg_booking_deleted_en">Booking removed</string>
+    <string name="cd_sign_out">Sign out of account</string>
+
+    <!-- Studio / Services Section -->
+    <string name="section_services_gu">અમારી સેવાઓ</string>
+    <string name="section_services_en">Our Services</string>
+    <string name="section_why_us_gu">અમારી વિશેષતા</string>
+    <string name="section_why_us_en">Why Choose Us</string>
+    <string name="action_book_shoot_gu">આ શૂટ બુક કરો</string>
+    <string name="action_book_shoot_en">Book This Shoot</string>
+    <string name="action_view_details_gu">વિગતો જુઓ</string>
+    <string name="action_view_details_en">View Details</string>
+    <string name="action_book_now_gu">બુકિંગ કરો</string>
+    <string name="action_book_now_en">Book Now</string>
+
+    <!-- Services -->
+    <string name="service_wedding_title">Wedding</string>
+    <string name="service_wedding_subtitle_gu">લગ્ન ફોટોગ્રાફી અને વીડિયો</string>
+    <string name="service_wedding_subtitle_en">Wedding Photography &amp; Films</string>
+    <string name="service_wedding_desc_gu">તમારા લગ્નના દરેક ખાસ પ્રસંગો — મંડપ, ફેરા, હલ્દી, સંગીત અને રિસેપ્શનની શાહી અને કેન્ડિડ ફોટોગ્રાફી.</string>
+    <string name="service_wedding_desc_en">Timeless candid and traditional coverage across Haldi, Sangeet, Mandap ceremonies, and grand receptions.</string>
+
+    <string name="service_prewedding_title">Pre-Wedding</string>
+    <string name="service_prewedding_subtitle_gu">ખાસ પળોની સુંદર તસવીરો</string>
+    <string name="service_prewedding_subtitle_en">Couple Stories &amp; Outdoor Shoots</string>
+    <string name="service_prewedding_desc_gu">સુંદર હેરિટેજ લોકેશન અને ગોલ્ડન અવર લાઇટિંગમાં કપલ સ્ટોરીટેલિંગ, સ્ટાઇલિંગ અને રોમેન્ટિક ફોટોશૂટ.</string>
+    <string name="service_prewedding_desc_en">Golden-hour couple storytelling at heritage palaces, natural landscapes, and styled outdoor locations.</string>
+
+    <string name="service_portrait_title">Portrait</string>
+    <string name="service_portrait_subtitle_gu">પોર્ટ્રેટ અને ફેમિલી ફોટોશૂટ</string>
+    <string name="service_portrait_subtitle_en">Studio &amp; Family Portraits</string>
+    <string name="service_portrait_desc_gu">સ્ટુડિયો લાઇટિંગ સાથે ફેમિલી પોર્ટ્રેટ, બેબી શાવર, બર્થડે અને એડિશનલ એડિટોરિયલ પોર્ટ્રેટ ફોટોશૂટ.</string>
+    <string name="service_portrait_desc_en">Editorial studio lighting for family milestones, maternity, baby portraits, and classic framed keepsakes.</string>
+
+    <string name="service_cinematic_title">Cinematic Video</string>
+    <string name="service_cinematic_subtitle_gu">વિડિયો અને હાઇલાઇટ ફિલ્મ</string>
+    <string name="service_cinematic_subtitle_en">4K Films &amp; Highlight Reels</string>
+    <string name="service_cinematic_desc_gu">૪K સિનેમેટિક વેડિંગ ફિલ્મ, ડ્રોન શોટ્સ, ઇમોશનલ ટીઝર રીલ્સ અને લાઇવ હાઇલાઇટ એડિટિંગ.</string>
+    <string name="service_cinematic_desc_en">4K cinematic wedding films, aerial drone coverage, emotional teaser reels, and handcrafted highlight edits.</string>
+
+    <string name="service_other_title">Other</string>
+
+    <!-- Booking Form -->
+    <string name="section_booking_gu">બુકિંગ માટે સંપર્ક</string>
+    <string name="section_booking_en">Book Your Shoot</string>
+    <string name="booking_subtitle_gu">નીચેની માહિતી ભરીને સીધા WhatsApp પર બુકિંગ મોકલો</string>
+    <string name="booking_subtitle_en">Fill in your event details to send an instant WhatsApp booking inquiry</string>
+
+    <string name="label_name_gu">તમારું નામ</string>
+    <string name="label_name_en">Your Name</string>
+    <string name="hint_name_gu">નામ લખો</string>
+    <string name="hint_name_en">Enter your full name</string>
+
+    <string name="label_phone_gu">ફોન નંબર</string>
+    <string name="label_phone_en">Phone Number</string>
+    <string name="hint_phone_gu">તમારો ફોન નંબર</string>
+    <string name="hint_phone_en">Enter your mobile number</string>
+
+    <string name="label_service_gu">ફોટોશૂટ પસંદ કરો</string>
+    <string name="label_service_en">Select Photoshoot Type</string>
+
+    <string name="label_date_gu">પ્રસંગની તારીખ</string>
+    <string name="label_date_en">Event Date</string>
+    <string name="hint_date_gu">તારીખ પસંદ કરો (વૈકલ્પિક)</string>
+    <string name="hint_date_en">Select event date (optional)</string>
+
+    <string name="label_details_gu">તારીખ / સંદેશ</string>
+    <string name="label_details_en">Event Details / Message</string>
+    <string name="hint_details_gu">તારીખ, સ્થળ અથવા વધુ માહિતી લખો</string>
+    <string name="hint_details_en">Venue, timing, or any special requests</string>
+
+    <string name="btn_send_whatsapp_gu">WhatsApp પર બુકિંગ મોકલો</string>
+    <string name="btn_send_whatsapp_en">Send Booking on WhatsApp</string>
+    <string name="btn_whatsapp_direct">WhatsApp: 7874685075</string>
+    <string name="btn_call_now_gu">કોલ કરો · +91 78746 85075</string>
+    <string name="btn_call_now_en">Call Now · +91 78746 85075</string>
+
+    <!-- Validation & Feedback -->
+    <string name="error_name_required_gu">કૃપા કરીને તમારું નામ લખો</string>
+    <string name="error_name_required_en">Please enter your name</string>
+    <string name="error_phone_required_gu">કૃપા કરીને માન્ય ફોન નંબર લખો</string>
+    <string name="error_phone_required_en">Please enter a valid phone number</string>
+    <string name="msg_whatsapp_opening_gu">WhatsApp પર બુકિંગ સંદેશ તૈયાર છે</string>
+    <string name="msg_whatsapp_opening_en">Opening WhatsApp with your booking inquiry</string>
+    <string name="msg_no_app_error_gu">WhatsApp અથવા બ્રાઉઝર ઉપલબ્ધ નથી</string>
+    <string name="msg_no_app_error_en">Could not open WhatsApp or browser</string>
+    <string name="msg_copied_phone_gu">ફોન નંબર કોપી થઈ ગયો</string>
+    <string name="msg_copied_phone_en">Phone number copied</string>
+
+    <!-- Gallery -->
+    <string name="gallery_title_gu">સ્ટુડિયો ગેલેરી</string>
+    <string name="gallery_title_en">Studio Portfolio</string>
+    <string name="gallery_subtitle_gu">અમારી પસંદગીની યાદગાર પળો</string>
+    <string name="gallery_subtitle_en">Curated frames from recent celebrations</string>
+    <string name="filter_all_gu">બધા</string>
+    <string name="filter_all_en">All</string>
+
+    <!-- Accessibility / Content Descriptions -->
+    <string name="cd_studio_logo">Sonu Photography studio aperture logo</string>
+    <string name="cd_language_toggle">Toggle language between Gujarati and English</string>
+    <string name="cd_share_studio">Share Sonu Photography contact details</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_call">Call studio</string>
+    <string name="cd_whatsapp">Open WhatsApp chat</string>
+    <string name="cd_calendar">Pick event date</string>
+    <string name="cd_copy_phone">Copy phone number</string>
+</resources>

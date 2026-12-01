@@ -1,0 +1,6 @@
+{
+  "name": "Sonu Photography",
+  "description": "Wedding, pre-wedding, portrait, and cinematic video studio showcase and WhatsApp booking app for Sonu Photography.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
